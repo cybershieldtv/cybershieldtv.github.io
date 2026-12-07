@@ -6,7 +6,8 @@ Runs daily on GitHub (see .github/workflows/update-site.yml). It:
   2. skips Shorts (watch hours come from long videos),
   3. rewrites the blocks between <!-- AUTO:name --> and <!-- /AUTO:name -->
      (the home page "Latest videos" strip and the sleep page's volume list),
-  4. downloads a thumbnail for every video the site shows into assets/thumbs/.
+  4. downloads a thumbnail for every video the site shows into assets/thumbs/,
+     and replaces it when the thumbnail changes on YouTube.
 
 If YouTube can't be reached, nothing is changed.
 """
@@ -165,8 +166,6 @@ def ensure_thumbs():
         Image = None
     for vid in sorted(ids):
         out = os.path.join(THUMBS, vid + ".jpg")
-        if os.path.exists(out):
-            continue
         data = None
         for name in ("maxresdefault", "sddefault", "hqdefault"):
             try:
@@ -185,11 +184,25 @@ def ensure_thumbs():
                 top = (h - target_h) // 2
                 im = im.crop((0, top, w, top + target_h))
             im = im.resize((640, 360), Image.LANCZOS)
+            # Re-check every run so a thumbnail changed in YouTube Studio replaces the old file.
+            # Only rewrite when the picture really changed, so re-encoding noise doesn't make commits.
+            if os.path.exists(out) and not _looks_different(Image.open(out), im):
+                continue
             im.save(out, "JPEG", quality=80, optimize=True, progressive=True)
         else:
+            if os.path.exists(out):
+                continue
             with open(out, "wb") as f:
                 f.write(data)
         print(f"  thumbnail saved: {vid}")
+
+
+def _looks_different(a, b, threshold=6):
+    """Compare two images at 32x18 grayscale; True if the average pixel difference is above threshold (0-255)."""
+    a = a.convert("L").resize((32, 18))
+    b = b.convert("L").resize((32, 18))
+    pa, pb = list(a.getdata()), list(b.getdata())
+    return sum(abs(x - y) for x, y in zip(pa, pb)) / len(pa) > threshold
 
 
 def main():
