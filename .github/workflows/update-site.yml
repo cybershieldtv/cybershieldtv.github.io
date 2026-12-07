@@ -1,10 +1,10 @@
-# Once a day, refresh the "Latest videos" strip, the sleep volume list and the
+# Every 6 hours, refresh the "Latest videos" strip, the sleep volume list and the
 # video thumbnails from the YouTube channel, then republish the site.
 name: Update site from YouTube
 
 on:
   schedule:
-    - cron: "17 11 * * *"   # daily, about 6:17 AM Eastern
+    - cron: "17 */6 * * *"  # every 6 hours (about 1:17, 7:17 AM/PM Eastern)
   push:
     branches: [main]
     paths-ignore:
