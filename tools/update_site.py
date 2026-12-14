@@ -116,8 +116,26 @@ def vcard(v, series=None, show_tag=True):
     )
 
 
+# Homepage cards for videos that have their own site page open that page (player + checklist).
+# Sleep volumes keep opening YouTube directly. Add a line here when a new page goes live.
+SITE_PAGES = {
+    "NozsDveEwk4": "/ai-scams/",
+    "_auTu0CrOYA": "/phone-listening/",
+    "Hu0OztOzJo4": "/smart-tv-privacy/",
+    "m7soVzR3PHQ": "/karen-read/",
+}
+
+
+def latest_card(v, series):
+    c = vcard(v, series)
+    page = SITE_PAGES.get(v["id"])
+    if page:
+        c = re.sub(r'href="[^"]+" rel="noopener"', f'href="{page}"', c, count=1)
+    return c
+
+
 def render_latest(videos, series_of):
-    cards = "\n        ".join(vcard(v, series_of.get(v["id"])) for v in videos)
+    cards = "\n        ".join(latest_card(v, series_of.get(v["id"])) for v in videos)
     return f'\n      <div class="vids">\n        {cards}\n      </div>\n      '
 
 

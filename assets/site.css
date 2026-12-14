@@ -155,3 +155,28 @@ footer .links a:hover{color:var(--ink)}
 .tt-tool .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.tt-tool .meta{font-size:13px;color:var(--muted)}
 .tt-warn{border-left:4px solid #FF7A7A;padding:8px 14px;color:var(--muted);font-size:15px;margin-top:4px}.tt-warn strong{color:var(--ink)}
 @media (max-width:760px){.tt-pc{grid-template-columns:1fr}}
+
+/* FAQ (Dec 2026) */
+.prose h3.faq-q{font-size:18px;margin-top:22px;color:var(--ink)}
+
+/* Case File signup (Dec 2026) */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tag.cf{background:#2f7cff;color:#fff}
+.cf-box{display:grid;grid-template-columns:1.3fr 1fr;gap:36px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid #2f7cff;border-radius:12px;padding:30px}
+.cf-box h2{font-size:clamp(24px,3vw,32px);line-height:1.15}
+.cf-box p{color:var(--muted);margin-top:10px}
+.cf-box p strong{color:var(--ink)}
+.cf-form{display:flex;gap:10px;flex-wrap:wrap}
+.cf-form input[type=email]{flex:1 1 220px;min-width:0;padding:13px 14px;border-radius:8px;border:1px solid var(--line);background:var(--navy);color:var(--ink);font:inherit;font-size:16px}
+.cf-form input[type=email]:focus{outline:2px solid var(--teal);outline-offset:1px}
+.cf-form .btn{cursor:pointer;background:#2f7cff;border-color:#2f7cff;color:#fff}
+.cf-form .btn:hover{filter:brightness(1.1)}
+.cf-fine{font-size:14px;margin-top:10px}
+.cf-fine a{color:var(--teal)}
+.cf-list{margin:14px 0 0 20px;color:var(--muted)}
+.cf-list li+li{margin-top:6px}
+.prose h2{font-size:22px;margin-top:32px}
+.prose p,.prose li{color:var(--muted);margin-top:10px}
+.prose ul{margin-left:20px}
+.prose strong{color:var(--ink)}
+@media (max-width:860px){.cf-box{grid-template-columns:1fr;gap:18px;padding:24px}}

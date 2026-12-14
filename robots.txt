@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /case-file/lite/
+Disallow: /case-file/thanks/
+Disallow: /case-file/welcome/
 
 Sitemap: https://www.cybershieldtv.com/sitemap.xml
