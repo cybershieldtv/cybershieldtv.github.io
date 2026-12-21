@@ -1,12 +1,14 @@
-# Publishes Case File 02 at the TC02 premiere (Wed Dec 23, 2026, 11:00 AM ET = 16:00 UTC).
+# Publishes Case File 02 just before the TC02 premiere (Wed Dec 23, 2026, 11:00 AM ET = 16:00 UTC).
+# Ken (Dec 21): a few minutes early is fine, so the gate opens at 10:30 AM ET (15:30 UTC).
 # The PDF and the final page wait on the "release-tc02" branch (folder release/tc02/).
-# Runs every 15 minutes on Dec 23 from 16:00 UTC; does nothing before the release time
+# Runs every 10 minutes on Dec 23 from 15:30 UTC; does nothing before the release time
 # or once the PDF is already on main. Run it by hand from the Actions tab if needed.
 name: Release Case File 02
 
 on:
   schedule:
-    - cron: "0,15,30,45 16-23 23 12 *"
+    - cron: "30,40,50 15 23 12 *"
+    - cron: "*/10 16-23 23 12 *"
   workflow_dispatch:
 
 permissions:
@@ -28,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RELEASE_AT=$(date -u -d "2026-12-23T16:00:00Z" +%s)
+          RELEASE_AT=$(date -u -d "2026-12-23T15:30:00Z" +%s)
           if [ "$(date -u +%s)" -lt "$RELEASE_AT" ]; then echo "Too early."; exit 0; fi
           PDF="case-file/tc02/CSTV-Case-File-02-Spot-the-Slip.pdf"
           if [ -f "$PDF" ]; then echo "Already released."; exit 0; fi
