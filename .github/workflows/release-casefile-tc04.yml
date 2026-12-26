@@ -1,0 +1,53 @@
+# Publishes Case File 04 just before the TC04 premiere (Sat Jan 2, 2027, 11:00 AM ET = 16:00 UTC).
+# Ken (Dec 21): a few minutes early is fine, so the gate opens at 10:30 AM ET (15:30 UTC).
+# Dec 23 lesson: GitHub ran the TC02 schedule hours late, so this one starts polling earlier and
+# Claude also starts it by hand (Run workflow) at about 10:31 AM ET on Jan 2. Both are safe to repeat.
+# The final page waits on the "release-tc04" branch (release/tc04/index.html);
+# the PDF is the asset of the draft release casefile-04 (its download counter is how we count downloads).
+name: Release Case File 04
+
+on:
+  schedule:
+    - cron: "*/5 14-23 2 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-site
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish the release and swap in the final page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE_AT=$(date -u -d "2027-01-02T15:30:00Z" +%s)
+          if [ "$(date -u +%s)" -lt "$RELEASE_AT" ]; then echo "Too early."; exit 0; fi
+          gh release edit casefile-04 --draft=false --repo "${{ github.repository }}" || echo "Release already public or missing."
+          PAGE="case-file/tc04/index.html"
+          if ! grep -q "Unlocks Saturday" "$PAGE"; then echo "Already released."; exit 0; fi
+          git fetch origin release-tc04
+          git checkout FETCH_HEAD -- release/tc04
+          cp release/tc04/index.html "$PAGE"
+          git rm -r -q --cached release
+          rm -rf release
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add case-file/tc04
+          git commit -m "Release Case File 04 (TC04 premiere)"
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then ok=1; break; fi
+            sleep $((i * 5))
+          done
+          [ "$ok" = 1 ] || exit 1
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
